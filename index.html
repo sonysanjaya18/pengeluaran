@@ -121,26 +121,26 @@
   /* quick actions */
   .quick-actions {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    padding: 16px 16px 0;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    padding: 16px 12px 0;
   }
   .qa-btn {
     background: var(--card);
     border: 1px solid var(--paper-line);
     border-radius: 14px;
-    padding: 11px 2px;
+    padding: 10px 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    font-size: 9.5px;
+    gap: 5px;
+    font-size: 9px;
     font-weight: 600;
     color: var(--charcoal);
     cursor: pointer;
   }
   .qa-icon {
-    width: 34px; height: 34px;
+    width: 32px; height: 32px;
     border-radius: 50%;
     background: var(--paper);
     display: flex; align-items: center; justify-content: center;
@@ -500,6 +500,152 @@
     cursor: pointer;
   }
   .status-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* checklist belanja */
+  .shopping-add-row { display: flex; gap: 8px; padding: 4px 2px 12px; }
+  .shopping-add-row input {
+    flex: 1;
+    border: 1.5px solid var(--paper-line);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+  }
+  .shopping-add-row button {
+    width: 44px;
+    border: none;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .shopping-voice-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1.5px dashed var(--turmeric);
+    background: rgba(227,167,58,0.1);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .shopping-voice-btn.listening { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+  .shopping-progress { font-size: 11px; color: var(--muted); font-weight: 600; margin: 2px 0 4px; }
+  .shopping-item { display: flex; align-items: center; gap: 7px; padding: 10px 2px; border-bottom: 1px solid var(--paper-line); }
+  .shopping-check {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    border: 1.5px solid var(--paper-line);
+    background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 0;
+  }
+  .shopping-item.checked .shopping-check { background: var(--sage); border-color: var(--sage); }
+  .shopping-item-name {
+    flex: 1; min-width: 0;
+    font-size: 14.5px; font-weight: 600; color: var(--charcoal);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .shopping-item.checked .shopping-item-name { color: var(--muted); text-decoration: line-through; }
+  .shopping-item-price {
+    width: 76px;
+    border: 1.5px solid var(--paper-line);
+    background: var(--card);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .shopping-item-mic {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .shopping-item-mic.listening { background: var(--terracotta); color: #fff; }
+  .shopping-item-del {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .shopping-summary {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .shopping-summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 13.5px; font-weight: 700; color: var(--charcoal);
+    padding: 4px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .shopping-summary-row.muted { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .shopping-finish-btn {
+    width: 100%;
+    margin-top: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: var(--finance-green);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .entry.has-detail { cursor: pointer; }
+  .entry.has-detail .desc::after {
+    content: '›';
+    margin-left: 5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .shopping-detail-list { max-height: 42vh; overflow-y: auto; margin-bottom: 6px; }
+  .shopping-detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--paper-line);
+    font-size: 13.5px;
+  }
+  .shopping-detail-row .name { color: var(--charcoal); font-weight: 600; }
+  .shopping-detail-row .price { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--charcoal); white-space: nowrap; }
+  .shopping-detail-total-row {
+    display: flex; justify-content: space-between;
+    font-weight: 700; font-size: 15px; color: var(--ink);
+    padding: 12px 2px 4px;
+    margin-top: 2px;
+    border-top: 1.5px solid var(--paper-line);
+    font-family: 'IBM Plex Mono', monospace;
+  }
 </style>
 </head>
 <body>
@@ -551,6 +697,7 @@
       <button class="qa-btn" id="qaSaldo"><span class="qa-icon" id="qaIconSaldo"></span>Saldo</button>
       <button class="qa-btn" id="qaRiwayat"><span class="qa-icon" id="qaIconRiwayat"></span>Riwayat</button>
       <button class="qa-btn" id="qaKetik"><span class="qa-icon" id="qaIconKetik"></span>Ketik</button>
+      <button class="qa-btn" id="qaBelanja"><span class="qa-icon" id="qaIconBelanja"></span>Belanja</button>
     </div>
 
     <div class="cat-summary" id="catSummary"></div>
@@ -589,6 +736,42 @@
         <div class="ledger-title">Pengeluaran per Kategori</div>
       </div>
       <div id="reportCatList"></div>
+    </div>
+  </div>
+
+  <div id="shoppingScreen" style="display:none;">
+    <div class="ledger" style="padding-top: 18px;">
+      <div class="ledger-title-row">
+        <div class="ledger-title">Checklist Belanja</div>
+        <button class="see-all" id="shoppingClearBtn">Bersihkan</button>
+      </div>
+
+      <div class="shopping-add-row">
+        <input type="text" id="shoppingItemInput" placeholder="Tambah item, misal: tomat">
+        <button id="shoppingAddBtn">+</button>
+      </div>
+
+      <button class="shopping-voice-btn" id="shoppingMicBtn">
+        <span id="shoppingMicIcon"></span><span>Isi harga via suara</span>
+      </button>
+
+      <div class="shopping-progress" id="shoppingProgress">0/0 dicentang</div>
+      <div id="shoppingList"></div>
+
+      <div class="shopping-summary">
+        <div class="shopping-summary-row">
+          <span>Total dicentang</span>
+          <span id="shoppingCheckedTotal">Rp 0</span>
+        </div>
+        <div class="shopping-summary-row muted">
+          <span>Total semua item</span>
+          <span id="shoppingAllTotal">Rp 0</span>
+        </div>
+      </div>
+
+      <button class="shopping-finish-btn" id="shoppingFinishBtn">
+        <span id="shoppingFinishIcon"></span><span>Selesai Belanja &amp; Catat</span>
+      </button>
     </div>
   </div>
 
@@ -684,6 +867,20 @@
   </div>
 </div>
 
+<div class="confirm-overlay" id="shoppingDetailOverlay">
+  <div class="confirm-card">
+    <h3 id="shoppingDetailTitle">Detail Belanja</h3>
+    <div class="shopping-detail-list" id="shoppingDetailList"></div>
+    <div class="shopping-detail-total-row">
+      <span>Total</span>
+      <span id="shoppingDetailTotal">Rp 0</span>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-cancel" id="shoppingDetailClose" style="flex:1;">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <div class="status-toast" id="toast"></div>
 
 <script>
@@ -709,7 +906,8 @@ const ICON_PATHS = {
   doc: '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z" fill="currentColor" stroke="none"/>',
   pulse: '<path d="M3 12h4l2-7 4 14 2-7h6"/>',
-  dots: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'
+  dots: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>',
+  mic: '<path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M7 12a5 5 0 0010 0M12 19v2"/>'
 };
 function iconSvg(name, size) {
   size = size || 20;
@@ -733,6 +931,9 @@ document.getElementById('qaIconLimit').innerHTML = iconSvg('target', 17);
 document.getElementById('qaIconSaldo').innerHTML = iconSvg('wallet', 17);
 document.getElementById('qaIconRiwayat').innerHTML = iconSvg('history', 17);
 document.getElementById('qaIconKetik').innerHTML = iconSvg('keyboard', 17);
+document.getElementById('qaIconBelanja').innerHTML = iconSvg('bag', 17);
+document.getElementById('shoppingMicIcon').innerHTML = iconSvg('mic', 15);
+document.getElementById('shoppingFinishIcon').innerHTML = iconSvg('check', 15);
 document.getElementById('navIconHome').innerHTML = iconSvg('home', 21);
 document.getElementById('navIconHistory').innerHTML = iconSvg('history', 21);
 document.getElementById('navIconReport').innerHTML = iconSvg('chart', 21);
@@ -786,6 +987,17 @@ const qaTambah = document.getElementById('qaTambah');
 const qaLimit = document.getElementById('qaLimit');
 const qaSaldo = document.getElementById('qaSaldo');
 const qaRiwayat = document.getElementById('qaRiwayat');
+const qaBelanja = document.getElementById('qaBelanja');
+const shoppingScreen = document.getElementById('shoppingScreen');
+const shoppingClearBtn = document.getElementById('shoppingClearBtn');
+const shoppingItemInput = document.getElementById('shoppingItemInput');
+const shoppingAddBtn = document.getElementById('shoppingAddBtn');
+const shoppingMicBtn = document.getElementById('shoppingMicBtn');
+const shoppingProgress = document.getElementById('shoppingProgress');
+const shoppingList = document.getElementById('shoppingList');
+const shoppingCheckedTotal = document.getElementById('shoppingCheckedTotal');
+const shoppingAllTotal = document.getElementById('shoppingAllTotal');
+const shoppingFinishBtn = document.getElementById('shoppingFinishBtn');
 const checkinOverlay = document.getElementById('checkinOverlay');
 const checkinGreeting = document.getElementById('checkinGreeting');
 const checkinBalance = document.getElementById('checkinBalance');
@@ -805,11 +1017,17 @@ const actionModalOk = document.getElementById('actionModalOk');
 const bellBtn = document.getElementById('bellBtn');
 const bellBadge = document.getElementById('bellBadge');
 const notifPanel = document.getElementById('notifPanel');
+const shoppingDetailOverlay = document.getElementById('shoppingDetailOverlay');
+const shoppingDetailTitle = document.getElementById('shoppingDetailTitle');
+const shoppingDetailList = document.getElementById('shoppingDetailList');
+const shoppingDetailTotal = document.getElementById('shoppingDetailTotal');
+const shoppingDetailClose = document.getElementById('shoppingDetailClose');
 
 let currentType = 'pengeluaran';
 let transactions = [];
 let editingId = null;
 let lastSavedId = null;
+let shoppingItems = [];
 
 function fmtRp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -835,6 +1053,18 @@ greetingText.textContent = greetingNow();
 const STORAGE_KEY = 'bukukas_transactions';
 const BALANCE_KEY = 'bukukas_balance';
 const BUDGET_KEY = 'bukukas_budget';
+const SHOPPING_KEY = 'bukukas_shopping_list';
+
+function loadShoppingItems() {
+  try {
+    const raw = localStorage.getItem(SHOPPING_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+function saveShoppingItems() {
+  try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingItems)); }
+  catch (e) { showToast('Gagal menyimpan checklist'); }
+}
 
 async function loadTransactions() {
   try {
@@ -865,12 +1095,183 @@ function setBudget(v) {
   warned80 = false; warned100 = false;
 }
 
+// ---------- checklist belanja ----------
+function renderShopping() {
+  if (shoppingItems.length === 0) {
+    shoppingList.innerHTML = `<div class="empty"><div class="big">${iconSvg('bag', 34)}</div>Checklist masih kosong.<br>Tambahin item belanjaanmu dulu.</div>`;
+  } else {
+    shoppingList.innerHTML = shoppingItems.map(it => `
+      <div class="shopping-item ${it.checked ? 'checked' : ''}" data-id="${it.id}">
+        <button class="shopping-check" data-act="check" data-id="${it.id}">${it.checked ? iconSvg('check', 13) : ''}</button>
+        <div class="shopping-item-name">${escapeHtml(it.name)}</div>
+        <input type="text" inputmode="numeric" class="shopping-item-price" data-act="price" data-id="${it.id}" value="${it.price ? Math.round(it.price).toLocaleString('id-ID') : ''}" placeholder="Rp 0">
+        <button class="shopping-item-mic" data-act="mic" data-id="${it.id}">${iconSvg('mic', 14)}</button>
+        <button class="shopping-item-del" data-act="del" data-id="${it.id}">${iconSvg('trash', 15)}</button>
+      </div>
+    `).join('');
+  }
+  const checkedTotal = shoppingItems.filter(i => i.checked).reduce((s, i) => s + (i.price || 0), 0);
+  const allTotal = shoppingItems.reduce((s, i) => s + (i.price || 0), 0);
+  shoppingCheckedTotal.textContent = fmtRp(checkedTotal);
+  shoppingAllTotal.textContent = fmtRp(allTotal);
+  const doneCount = shoppingItems.filter(i => i.checked).length;
+  shoppingProgress.textContent = `${doneCount}/${shoppingItems.length} dicentang`;
+}
+
+function addShoppingItem(name) {
+  name = (name || '').trim();
+  if (!name) return;
+  shoppingItems.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, price: null, checked: false });
+  saveShoppingItems();
+  renderShopping();
+}
+function toggleShoppingCheck(id) {
+  const it = shoppingItems.find(x => x.id === id);
+  if (!it) return;
+  it.checked = !it.checked;
+  saveShoppingItems();
+  renderShopping();
+}
+function deleteShoppingItem(id) {
+  shoppingItems = shoppingItems.filter(x => x.id !== id);
+  saveShoppingItems();
+  renderShopping();
+}
+function updateShoppingPrice(id, val) {
+  const it = shoppingItems.find(x => x.id === id);
+  if (!it) return;
+  const num = parseFloat(String(val).replace(/[^\d]/g, ''));
+  it.price = isNaN(num) || num <= 0 ? null : num;
+  if (it.price) it.checked = true;
+  saveShoppingItems();
+  renderShopping();
+}
+
+shoppingAddBtn.onclick = () => {
+  addShoppingItem(shoppingItemInput.value);
+  shoppingItemInput.value = '';
+  shoppingItemInput.focus();
+};
+shoppingItemInput.addEventListener('keydown', e => { if (e.key === 'Enter') shoppingAddBtn.onclick(); });
+
+shoppingList.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (btn.dataset.act === 'check') toggleShoppingCheck(id);
+  else if (btn.dataset.act === 'del') deleteShoppingItem(id);
+  else if (btn.dataset.act === 'mic') startShoppingVoiceForItem(id, btn);
+});
+shoppingList.addEventListener('change', (e) => {
+  const inp = e.target.closest('input[data-act="price"]');
+  if (!inp) return;
+  updateShoppingPrice(inp.dataset.id, inp.value);
+});
+shoppingList.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input[data-act="price"]')) e.target.blur();
+});
+
+shoppingClearBtn.onclick = async () => {
+  if (shoppingItems.length === 0) return;
+  const ok = await showActionModal({ title: 'Bersihkan checklist?', message: 'Semua item di checklist akan dihapus.', okText: 'Bersihkan' });
+  if (!ok) return;
+  shoppingItems = [];
+  saveShoppingItems();
+  renderShopping();
+  showToast('Checklist dibersihkan');
+};
+
+shoppingFinishBtn.onclick = async () => {
+  const checkedItems = shoppingItems.filter(i => i.checked && i.price);
+  if (checkedItems.length === 0) { showToast('Centang item & isi harganya dulu ya'); return; }
+  const total = checkedItems.reduce((s, i) => s + i.price, 0);
+
+  const defaultName = 'Belanja ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  const nameVal = await showInputModal({
+    title: 'Kasih nama belanja ini',
+    label: `Nama belanja (${checkedItems.length} item · ${fmtRp(total)})`,
+    defaultValue: defaultName,
+    okText: 'Catat',
+    inputType: 'text'
+  });
+  if (nameVal === null) return;
+  const tripName = String(nameVal).trim() || defaultName;
+
+  const now = new Date();
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    amount: total,
+    category: 'Belanja',
+    description: tripName,
+    type: 'pengeluaran',
+    date: todayStr(),
+    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    shoppingDetail: checkedItems.map(i => ({ name: i.name, price: i.price }))
+  };
+  transactions.push(entry);
+  await saveTransactions(transactions);
+  adjustBalance(entryDelta(entry));
+  shoppingItems = shoppingItems.filter(i => !i.checked);
+  saveShoppingItems();
+  render();
+  renderShopping();
+  showToast(`Tercatat: ${tripName} -${fmtRp(total)}`);
+};
+
+function mergeShoppingVoicePrices(parsedItems) {
+  let updated = 0, skipped = 0;
+  const uncheckedQueue = shoppingItems.filter(i => !i.checked);
+  let queueIdx = 0;
+  parsedItems.forEach((p) => {
+    if (!p.price || p.price <= 0) return;
+    const nameLower = (p.name || '').toLowerCase();
+    const isGeneric = /^item \d+$/.test(nameLower);
+    let existing = null;
+    if (!isGeneric) {
+      existing = shoppingItems.find(it => {
+        const l = it.name.toLowerCase();
+        return l === nameLower || l.includes(nameLower) || nameLower.includes(l);
+      });
+    }
+    if (!existing) {
+      while (queueIdx < uncheckedQueue.length && uncheckedQueue[queueIdx].checked) queueIdx++;
+      if (queueIdx < uncheckedQueue.length) existing = uncheckedQueue[queueIdx];
+    }
+    if (existing) {
+      existing.price = p.price;
+      existing.checked = true;
+      queueIdx++;
+      updated++;
+    } else {
+      skipped++;
+    }
+  });
+  saveShoppingItems();
+  renderShopping();
+  return { updated, skipped };
+}
+
+function showShoppingDetailModal(t) {
+  shoppingDetailTitle.textContent = t.description || 'Detail Belanja';
+  shoppingDetailList.innerHTML = (t.shoppingDetail || []).map(i => `
+    <div class="shopping-detail-row">
+      <span class="name">${escapeHtml(i.name)}</span>
+      <span class="price">${fmtRp(i.price)}</span>
+    </div>
+  `).join('');
+  shoppingDetailTotal.textContent = fmtRp(t.amount);
+  shoppingDetailOverlay.classList.add('show');
+}
+shoppingDetailClose.onclick = () => shoppingDetailOverlay.classList.remove('show');
+
 // ---------- modal input & konfirmasi custom (pengganti prompt/confirm bawaan browser) ----------
 let inputModalCallback = null;
-function showInputModal({ title, label = 'Jumlah (Rp)', defaultValue = '', okText = 'Simpan' }) {
+function showInputModal({ title, label = 'Jumlah (Rp)', defaultValue = '', okText = 'Simpan', inputType = 'number' }) {
   return new Promise((resolve) => {
     inputModalTitle.textContent = title;
     inputModalLabel.textContent = label;
+    inputModalField.type = inputType;
+    inputModalField.classList.toggle('amount', inputType === 'number');
     inputModalField.value = defaultValue;
     inputModalOk.innerHTML = iconSvg('check', 15) + `<span>${okText}</span>`;
     inputModalCallback = resolve;
@@ -888,11 +1289,12 @@ inputModalOk.onclick = () => {
 inputModalField.addEventListener('keydown', e => { if (e.key === 'Enter') inputModalOk.onclick(); });
 
 let actionModalCallback = null;
-function showActionModal({ title, message = '', okText = 'Hapus' }) {
+function showActionModal({ title, message = '', okText = 'Hapus', okIcon = 'trash', danger = true }) {
   return new Promise((resolve) => {
     actionModalTitle.textContent = title;
     actionModalMessage.textContent = message;
-    actionModalOk.innerHTML = iconSvg('trash', 15) + `<span>${okText}</span>`;
+    actionModalOk.innerHTML = iconSvg(okIcon, 15) + `<span>${okText}</span>`;
+    actionModalOk.style.background = danger ? 'var(--terracotta)' : 'var(--finance-green)';
     actionModalCallback = resolve;
     actionModalOverlay.classList.add('show');
   });
@@ -983,6 +1385,7 @@ qaLimit.onclick = async () => {
 };
 
 qaRiwayat.onclick = () => showScreen('history');
+qaBelanja.onclick = () => showScreen('shopping');
 seeAllBtn.onclick = () => showScreen('history');
 navHome.onclick = () => showScreen('today');
 navHistory.onclick = () => showScreen('history');
@@ -1016,12 +1419,13 @@ function renderBudget(todayExpense) {
 function entryRowHtml(t) {
   const color = CATEGORY_COLORS[t.category] || '#9AA3B5';
   const iconName = CATEGORY_ICON_NAMES[t.category] || 'dots';
+  const hasDetail = Array.isArray(t.shoppingDetail) && t.shoppingDetail.length > 0;
   return `
-    <div class="entry">
+    <div class="entry${hasDetail ? ' has-detail' : ''}" data-id="${t.id}">
       <div class="icon" style="background:${color}1E; color:${color};">${iconSvg(iconName, 19)}</div>
       <div class="info">
         <div class="desc">${escapeHtml(t.description || t.category)}</div>
-        <div class="cat">${t.category} · ${t.time || ''}</div>
+        <div class="cat">${t.category} · ${t.time || ''}${hasDetail ? ` · ${t.shoppingDetail.length} item` : ''}</div>
       </div>
       <div class="amt ${t.type === 'pemasukan' ? 'income' : ''}">${t.type === 'pemasukan' ? '+' : '-'}${fmtRp(t.amount)}</div>
       <div class="actions">
@@ -1107,8 +1511,14 @@ function handleListClick(e) {
   const header = e.target.closest('.history-day-header');
   const editBtn = e.target.closest('.edit-btn');
   const delBtn = e.target.closest('.del-btn');
+  const entryEl = e.target.closest('.entry');
   if (editBtn) { openEditModal(editBtn.dataset.id); return; }
   if (delBtn) { deleteEntry(delBtn.dataset.id); return; }
+  if (entryEl && entryEl.classList.contains('has-detail')) {
+    const t = transactions.find(x => x.id === entryEl.dataset.id);
+    if (t) showShoppingDetailModal(t);
+    return;
+  }
   if (header) {
     const panel = document.getElementById('hist-' + header.dataset.date);
     if (panel) panel.style.display = panel.style.display === 'none' ? '' : 'none';
@@ -1121,11 +1531,13 @@ function showScreen(which) {
   todayScreen.style.display = which === 'today' ? '' : 'none';
   historyScreen.style.display = which === 'history' ? '' : 'none';
   reportScreen.style.display = which === 'report' ? '' : 'none';
+  shoppingScreen.style.display = which === 'shopping' ? '' : 'none';
   navHome.classList.toggle('active', which === 'today');
   navHistory.classList.toggle('active', which === 'history');
   navReport.classList.toggle('active', which === 'report');
   if (which === 'history') renderHistory();
   if (which === 'report') renderReport();
+  if (which === 'shopping') renderShopping();
 }
 navReport.onclick = () => showScreen('report');
 
@@ -1346,6 +1758,30 @@ function parseLocalMulti(text) {
     items.push({ amount, category, description, type });
     prevEnd = end;
   }
+  return items;
+}
+
+function parseShoppingLocal(text) {
+  const matches = [...text.matchAll(AMOUNT_PATTERN)];
+  if (matches.length === 0) return [];
+  const items = [];
+  let prevEnd = 0;
+  matches.forEach((m, idx) => {
+    const start = m.index;
+    const end = start + m[0].length;
+    const segment = text.slice(prevEnd, start);
+    const price = parseAmountLocal(m[0]);
+    let name = segment
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(w => w && !UNIT_WORDS.includes(w) && !FILLER_WORDS.includes(w) && !NUMBER_VOCAB.has(w) && w !== 'rp' && !/\d/.test(w))
+      .join(' ')
+      .trim();
+    if (!name) name = `Item ${idx + 1}`;
+    name = name.charAt(0).toUpperCase() + name.slice(1);
+    items.push({ name, price });
+    prevEnd = end;
+  });
   return items;
 }
 
@@ -1589,6 +2025,95 @@ if (SpeechRecognitionAPI) {
   };
 }
 
+// ---------- voice input untuk checklist belanja ----------
+let shoppingRecognition = null;
+let shoppingListening = false;
+let shoppingVoiceTargetId = null;
+let shoppingVoiceTargetBtn = null;
+
+if (SpeechRecognitionAPI) {
+  shoppingRecognition = new SpeechRecognitionAPI();
+  shoppingRecognition.lang = 'id-ID';
+  shoppingRecognition.continuous = false;
+  shoppingRecognition.interimResults = true;
+
+  shoppingRecognition.onresult = (e) => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    showMicPill(text || 'Mendengarkan...');
+  };
+
+  shoppingRecognition.onend = () => {
+    shoppingListening = false;
+    shoppingMicBtn.classList.remove('listening');
+    if (shoppingVoiceTargetBtn) shoppingVoiceTargetBtn.classList.remove('listening');
+    const targetId = shoppingVoiceTargetId;
+    shoppingVoiceTargetId = null;
+    shoppingVoiceTargetBtn = null;
+    const text = micStatusPill.textContent.trim();
+    hideMicPill();
+    if (!text || text === 'Mendengarkan...') return;
+
+    if (targetId) {
+      // mode per-item: cukup ambil angka harganya, langsung isi ke item ini
+      const price = parseAmountLocal(text);
+      const it = shoppingItems.find(x => x.id === targetId);
+      if (!it) return;
+      if (!price) { showToast('Nggak nemu angkanya, coba sebut ulang'); return; }
+      it.price = price;
+      it.checked = true;
+      saveShoppingItems();
+      renderShopping();
+      showToast(`${it.name}: ${fmtRp(price)}`);
+      return;
+    }
+
+    // mode global: banyak item sekaligus
+    if (shoppingItems.length === 0) { showToast('Tambah item ke checklist dulu ya, baru isi harganya'); return; }
+    const parsedItems = parseShoppingLocal(text);
+    if (parsedItems.length === 0) { showToast('Nggak nemu harga, coba sebut ulang'); return; }
+    const { updated, skipped } = mergeShoppingVoicePrices(parsedItems);
+    if (updated === 0) { showToast('Harga tidak cocok dengan item manapun di checklist'); return; }
+    showToast(skipped > 0 ? `${updated} harga terisi, ${skipped} tidak cocok` : `${updated} harga terisi dari suara`);
+  };
+
+  shoppingRecognition.onerror = (e) => {
+    shoppingListening = false;
+    shoppingMicBtn.classList.remove('listening');
+    if (shoppingVoiceTargetBtn) shoppingVoiceTargetBtn.classList.remove('listening');
+    shoppingVoiceTargetId = null;
+    shoppingVoiceTargetBtn = null;
+    hideMicPill();
+    if (e.error === 'not-allowed') showToast('Izin mic ditolak — coba ketik aja');
+    else if (e.error !== 'no-speech') showToast('Mic bermasalah, coba lagi');
+  };
+
+  shoppingMicBtn.onclick = () => {
+    if (shoppingListening) { shoppingRecognition.stop(); return; }
+    if (listening) recognition.stop();
+    shoppingVoiceTargetId = null;
+    shoppingVoiceTargetBtn = null;
+    shoppingListening = true;
+    shoppingMicBtn.classList.add('listening');
+    showMicPill('Sebut harganya, misal: "susu 15 ribu, roti 10 ribu" atau urut aja "15 ribu, 10 ribu"');
+    try { shoppingRecognition.start(); } catch (e) { shoppingListening = false; shoppingMicBtn.classList.remove('listening'); hideMicPill(); }
+  };
+
+  window.startShoppingVoiceForItem = (id, btn) => {
+    if (shoppingListening) { shoppingRecognition.stop(); }
+    if (listening) recognition.stop();
+    shoppingVoiceTargetId = id;
+    shoppingVoiceTargetBtn = btn;
+    shoppingListening = true;
+    btn.classList.add('listening');
+    showMicPill('Sebut harganya aja, misal: "15 ribu"');
+    try { shoppingRecognition.start(); } catch (e) { shoppingListening = false; shoppingVoiceTargetId = null; btn.classList.remove('listening'); hideMicPill(); }
+  };
+} else {
+  shoppingMicBtn.onclick = () => showToast('Mic tidak didukung browser ini, isi harga manual aja ya');
+  window.startShoppingVoiceForItem = () => showToast('Mic tidak didukung browser ini, isi harga manual aja ya');
+}
+
 // ---------- check-in harian ----------
 const CHECKIN_KEY = 'bukukas_last_checkin';
 function getLastCheckin() { return localStorage.getItem(CHECKIN_KEY); }
@@ -1619,6 +2144,7 @@ checkinAdjust.onclick = async () => {
 // ---------- init ----------
 (async function init() {
   transactions = await loadTransactions();
+  shoppingItems = loadShoppingItems();
   renderBellBadge();
   if (getBalance() === null) {
     render();
