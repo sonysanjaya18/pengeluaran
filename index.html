@@ -121,26 +121,26 @@
   /* quick actions */
   .quick-actions {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-    padding: 16px 12px 0;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 16px 16px 0;
   }
   .qa-btn {
     background: var(--card);
     border: 1px solid var(--paper-line);
     border-radius: 14px;
-    padding: 10px 1px;
+    padding: 11px 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    font-size: 9px;
+    gap: 6px;
+    font-size: 9.5px;
     font-weight: 600;
     color: var(--charcoal);
     cursor: pointer;
   }
   .qa-icon {
-    width: 32px; height: 32px;
+    width: 34px; height: 34px;
     border-radius: 50%;
     background: var(--paper);
     display: flex; align-items: center; justify-content: center;
@@ -385,6 +385,8 @@
   .confirm-card {
     width: 100%;
     max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
     background: var(--paper);
     border-radius: 20px 20px 0 0;
     padding: 22px 22px 26px;
@@ -647,6 +649,8 @@
     font-family: 'IBM Plex Mono', monospace;
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
 <div class="phone">
@@ -655,14 +659,19 @@
     <div class="header-top">
       <div>
         <div class="greeting" id="greetingText">Selamat Pagi!</div>
-        <div class="app-name">Buku Kas</div>
+        <div class="app-name" id="appNameText">Buku Kas</div>
       </div>
-      <div class="bell-wrap">
-        <button class="bell" id="bellBtn">
-          <span id="bellIcon"></span>
-          <span class="bell-badge" id="bellBadge"></span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="bell" id="familySettingsBtn" title="Akun & Sinkronisasi">
+          <span id="familySettingsIcon"></span>
         </button>
-        <div class="notif-panel" id="notifPanel"></div>
+        <div class="bell-wrap">
+          <button class="bell" id="bellBtn">
+            <span id="bellIcon"></span>
+            <span class="bell-badge" id="bellBadge"></span>
+          </button>
+          <div class="notif-panel" id="notifPanel"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -697,7 +706,6 @@
       <button class="qa-btn" id="qaSaldo"><span class="qa-icon" id="qaIconSaldo"></span>Saldo</button>
       <button class="qa-btn" id="qaRiwayat"><span class="qa-icon" id="qaIconRiwayat"></span>Riwayat</button>
       <button class="qa-btn" id="qaKetik"><span class="qa-icon" id="qaIconKetik"></span>Ketik</button>
-      <button class="qa-btn" id="qaBelanja"><span class="qa-icon" id="qaIconBelanja"></span>Belanja</button>
     </div>
 
     <div class="cat-summary" id="catSummary"></div>
@@ -733,9 +741,17 @@
       </div>
       <div class="bar-chart" id="barChart"></div>
       <div class="ledger-title-row">
+        <div class="ledger-title">Pengeluaran per Orang</div>
+      </div>
+      <div id="reportOwnerList"></div>
+      <div class="ledger-title-row">
         <div class="ledger-title">Pengeluaran per Kategori</div>
       </div>
       <div id="reportCatList"></div>
+      <button class="shopping-finish-btn" id="printReceiptBtn" style="background:var(--ink);">
+        <span id="printReceiptIcon"></span><span>Cetak Struk (Bluetooth)</span>
+      </button>
+      <button class="see-all" id="receiptSettingsBtn" style="width:100%; text-align:center; margin-top:10px;">Atur Tampilan Struk</button>
     </div>
   </div>
 
@@ -786,7 +802,7 @@
 
 <nav class="bottom-nav">
   <button class="nav-item active" id="navHome"><span class="nav-icon" id="navIconHome"></span><span>Beranda</span></button>
-  <button class="nav-item" id="navHistory"><span class="nav-icon" id="navIconHistory"></span><span>Riwayat</span></button>
+  <button class="nav-item" id="navBelanja"><span class="nav-icon" id="navIconBelanja"></span><span>Belanja</span></button>
   <div class="nav-fab-gap"></div>
   <button class="nav-item" id="navReport"><span class="nav-icon" id="navIconReport"></span><span>Laporan</span></button>
   <button class="nav-item" id="navSettings"><span class="nav-icon" id="navIconSettings"></span><span>Atur</span></button>
@@ -867,6 +883,69 @@
   </div>
 </div>
 
+<div class="confirm-overlay" id="receiptSettingsOverlay">
+  <div class="confirm-card">
+    <h3>Atur Tampilan Struk</h3>
+    <div class="field">
+      <label>Judul / Nama Toko-Keluarga</label>
+      <input type="text" id="receiptTitleField" placeholder="misal: LAPORAN KELUARGA SONY">
+    </div>
+    <div class="field">
+      <label>Catatan Kaki (opsional)</label>
+      <input type="text" id="receiptFooterField" placeholder="misal: Terima kasih! atau Barakallah">
+    </div>
+    <div class="field">
+      <label>Lebar Kertas</label>
+      <select id="receiptWidthField" style="width:100%; padding:11px 12px; border:1.5px solid var(--paper-line); border-radius:10px; background:var(--card); font-size:14px; color:var(--charcoal);">
+        <option value="32">58mm (32 karakter)</option>
+        <option value="48">80mm (48 karakter)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="receiptShowOwner" style="width:16px; height:16px;"> Tampilkan breakdown per orang
+      </label>
+    </div>
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="receiptShowCategory" style="width:16px; height:16px;"> Tampilkan breakdown per kategori
+      </label>
+    </div>
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="receiptShowDetail" style="width:16px; height:16px;"> Tampilkan rincian tiap transaksi
+      </label>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-cancel" id="receiptSettingsCancel">Tutup</button>
+      <button class="btn-save" id="receiptSettingsSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="familySettingsOverlay">
+  <div class="confirm-card">
+    <h3>Akun &amp; Sinkronisasi Keluarga</h3>
+    <div class="field">
+      <label>Nama kamu (tampil di tiap catatan)</label>
+      <input type="text" id="ownerNameField" placeholder="misal: Aku / Istri / nama kamu">
+    </div>
+    <div class="field">
+      <label>Status Sinkronisasi</label>
+      <div id="syncStatusText" style="font-size:12.5px; color:var(--muted); line-height:1.5;">Belum terhubung ke cloud</div>
+    </div>
+    <div class="field">
+      <label>Firebase Config (tempel dari Firebase Console → Project Settings)</label>
+      <textarea id="firebaseConfigField" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "...", "projectId": "...", "appId": "..."}' style="width:100%; font-family:'IBM Plex Mono', monospace; font-size:11px; border:1.5px solid var(--paper-line); border-radius:10px; padding:10px; resize:vertical; background:var(--card); color:var(--charcoal);"></textarea>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5;">Kedua HP harus tempel config yang sama persis (dari 1 project Firebase yang sama) supaya datanya nyambung.</div>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-cancel" id="familySettingsCancel">Tutup</button>
+      <button class="btn-save" id="familySettingsSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-overlay" id="shoppingDetailOverlay">
   <div class="confirm-card">
     <h3 id="shoppingDetailTitle">Detail Belanja</h3>
@@ -907,7 +986,9 @@ const ICON_PATHS = {
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z" fill="currentColor" stroke="none"/>',
   pulse: '<path d="M3 12h4l2-7 4 14 2-7h6"/>',
   dots: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>',
-  mic: '<path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M7 12a5 5 0 0010 0M12 19v2"/>'
+  mic: '<path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M7 12a5 5 0 0010 0M12 19v2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
+  printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'
 };
 function iconSvg(name, size) {
   size = size || 20;
@@ -931,11 +1012,12 @@ document.getElementById('qaIconLimit').innerHTML = iconSvg('target', 17);
 document.getElementById('qaIconSaldo').innerHTML = iconSvg('wallet', 17);
 document.getElementById('qaIconRiwayat').innerHTML = iconSvg('history', 17);
 document.getElementById('qaIconKetik').innerHTML = iconSvg('keyboard', 17);
-document.getElementById('qaIconBelanja').innerHTML = iconSvg('bag', 17);
 document.getElementById('shoppingMicIcon').innerHTML = iconSvg('mic', 15);
 document.getElementById('shoppingFinishIcon').innerHTML = iconSvg('check', 15);
+document.getElementById('familySettingsIcon').innerHTML = iconSvg('gear', 18);
+document.getElementById('printReceiptIcon').innerHTML = iconSvg('printer', 15);
 document.getElementById('navIconHome').innerHTML = iconSvg('home', 21);
-document.getElementById('navIconHistory').innerHTML = iconSvg('history', 21);
+document.getElementById('navIconBelanja').innerHTML = iconSvg('bag', 21);
 document.getElementById('navIconReport').innerHTML = iconSvg('chart', 21);
 document.getElementById('navIconSettings').innerHTML = iconSvg('settings', 21);
 document.getElementById('balanceLabel').innerHTML = iconSvg('wallet', 14) + '<span>Saldo Cash Kamu</span>';
@@ -946,6 +1028,7 @@ document.getElementById('checkinConfirm').innerHTML = iconSvg('check', 15) + '<s
 document.getElementById('checkinAdjust').innerHTML = iconSvg('edit', 15) + '<span>Beda, koreksi</span>';
 
 const greetingText = document.getElementById('greetingText');
+const appNameText = document.getElementById('appNameText');
 const micBtn = document.getElementById('micBtn');
 const micStatusPill = document.getElementById('micStatusPill');
 const textInputRow = document.getElementById('textInputRow');
@@ -968,10 +1051,22 @@ const reportScreen = document.getElementById('reportScreen');
 const reportTotal = document.getElementById('reportTotal');
 const barChart = document.getElementById('barChart');
 const reportCatList = document.getElementById('reportCatList');
+const reportOwnerList = document.getElementById('reportOwnerList');
+const printReceiptBtn = document.getElementById('printReceiptBtn');
+const receiptSettingsBtn = document.getElementById('receiptSettingsBtn');
+const receiptSettingsOverlay = document.getElementById('receiptSettingsOverlay');
+const receiptSettingsCancel = document.getElementById('receiptSettingsCancel');
+const receiptSettingsSave = document.getElementById('receiptSettingsSave');
+const receiptTitleField = document.getElementById('receiptTitleField');
+const receiptFooterField = document.getElementById('receiptFooterField');
+const receiptWidthField = document.getElementById('receiptWidthField');
+const receiptShowOwner = document.getElementById('receiptShowOwner');
+const receiptShowCategory = document.getElementById('receiptShowCategory');
+const receiptShowDetail = document.getElementById('receiptShowDetail');
 const ptMonthly = document.getElementById('ptMonthly');
 const ptDaily = document.getElementById('ptDaily');
 const navHome = document.getElementById('navHome');
-const navHistory = document.getElementById('navHistory');
+const navBelanja = document.getElementById('navBelanja');
 const navReport = document.getElementById('navReport');
 const navSettings = document.getElementById('navSettings');
 const navType = document.getElementById('qaKetik');
@@ -987,7 +1082,6 @@ const qaTambah = document.getElementById('qaTambah');
 const qaLimit = document.getElementById('qaLimit');
 const qaSaldo = document.getElementById('qaSaldo');
 const qaRiwayat = document.getElementById('qaRiwayat');
-const qaBelanja = document.getElementById('qaBelanja');
 const shoppingScreen = document.getElementById('shoppingScreen');
 const shoppingClearBtn = document.getElementById('shoppingClearBtn');
 const shoppingItemInput = document.getElementById('shoppingItemInput');
@@ -1022,6 +1116,12 @@ const shoppingDetailTitle = document.getElementById('shoppingDetailTitle');
 const shoppingDetailList = document.getElementById('shoppingDetailList');
 const shoppingDetailTotal = document.getElementById('shoppingDetailTotal');
 const shoppingDetailClose = document.getElementById('shoppingDetailClose');
+const familySettingsBtn = document.getElementById('familySettingsBtn');
+const familySettingsOverlay = document.getElementById('familySettingsOverlay');
+const familySettingsCancel = document.getElementById('familySettingsCancel');
+const familySettingsSave = document.getElementById('familySettingsSave');
+const ownerNameField = document.getElementById('ownerNameField');
+const firebaseConfigField = document.getElementById('firebaseConfigField');
 
 let currentType = 'pengeluaran';
 let transactions = [];
@@ -1048,12 +1148,108 @@ function greetingNow() {
   return 'Selamat Malam!';
 }
 greetingText.textContent = greetingNow();
+function updateAppNameDisplay() {
+  appNameText.textContent = getOwnerName() || 'Buku Kas';
+}
 
-// ---------- storage (localStorage — jalan offline) ----------
+// ---------- storage (localStorage — cache lokal + Firebase — sinkron keluarga) ----------
 const STORAGE_KEY = 'bukukas_transactions';
 const BALANCE_KEY = 'bukukas_balance';
 const BUDGET_KEY = 'bukukas_budget';
 const SHOPPING_KEY = 'bukukas_shopping_list';
+const OWNER_NAME_KEY = 'bukukas_owner_name';
+const FIREBASE_CONFIG_KEY = 'bukukas_firebase_config';
+const RECEIPT_CONFIG_KEY = 'bukukas_receipt_config';
+
+function getReceiptConfig() {
+  const defaults = { title: 'LAPORAN BUKU KAS', footer: '', width: 32, showOwner: true, showCategory: true, showDetail: false };
+  try {
+    const raw = localStorage.getItem(RECEIPT_CONFIG_KEY);
+    return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+  } catch (e) { return defaults; }
+}
+function setReceiptConfig(cfg) { localStorage.setItem(RECEIPT_CONFIG_KEY, JSON.stringify(cfg)); }
+
+function getOwnerName() { return (localStorage.getItem(OWNER_NAME_KEY) || '').trim(); }
+function setOwnerName(name) { localStorage.setItem(OWNER_NAME_KEY, (name || '').trim()); }
+function getFirebaseConfig() {
+  try { return JSON.parse(localStorage.getItem(FIREBASE_CONFIG_KEY) || 'null'); }
+  catch (e) { return null; }
+}
+function setFirebaseConfig(cfg) { localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(cfg)); }
+
+let fbDb = null;
+let fbReady = false;
+let fbSuppressNextTx = false;
+let fbSuppressNextShopping = false;
+
+function updateSyncStatusText(errorMsg) {
+  const el = document.getElementById('syncStatusText');
+  if (!el) return;
+  if (fbReady) el.textContent = 'Tersambung ✓ — saldo & catatan otomatis sinkron dengan pasangan';
+  else if (errorMsg) el.textContent = 'Gagal tersambung: ' + errorMsg;
+  else el.textContent = 'Belum terhubung ke cloud — data cuma tersimpan di HP ini';
+}
+
+async function initFirebaseIfConfigured() {
+  const cfg = getFirebaseConfig();
+  if (!cfg || typeof firebase === 'undefined') { updateSyncStatusText(); return; }
+  try {
+    const app = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(cfg);
+    fbDb = firebase.database(app);
+    const [txSnap, balSnap, budgetSnap, shopSnap] = await Promise.all([
+      fbDb.ref('transactions').once('value'),
+      fbDb.ref('balance').once('value'),
+      fbDb.ref('budget').once('value'),
+      fbDb.ref('shoppingItems').once('value')
+    ]);
+    const txVal = txSnap.val();
+    if (txVal) { transactions = Object.values(txVal); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); } catch (e) {} }
+    const balVal = balSnap.val();
+    if (balVal !== null && balVal !== undefined) localStorage.setItem(BALANCE_KEY, balVal);
+    const budgetVal = budgetSnap.val();
+    if (budgetVal) localStorage.setItem(BUDGET_KEY, budgetVal);
+    const shopVal = shopSnap.val();
+    if (shopVal) { shoppingItems = Object.values(shopVal); try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingItems)); } catch (e) {} }
+    fbReady = true;
+    attachFirebaseListeners();
+    updateSyncStatusText();
+    render();
+    if (shoppingScreen.style.display !== 'none') renderShopping();
+  } catch (e) {
+    fbReady = false;
+    updateSyncStatusText(e.message);
+  }
+}
+
+function attachFirebaseListeners() {
+  if (!fbReady) return;
+  fbDb.ref('transactions').on('value', (snap) => {
+    if (fbSuppressNextTx) { fbSuppressNextTx = false; return; }
+    const val = snap.val() || {};
+    transactions = Object.values(val);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); } catch (e) {}
+    render();
+  });
+  fbDb.ref('balance').on('value', (snap) => {
+    const val = snap.val();
+    if (val === null || val === undefined) return;
+    localStorage.setItem(BALANCE_KEY, val);
+    render();
+  });
+  fbDb.ref('budget').on('value', (snap) => {
+    const val = snap.val();
+    if (val) localStorage.setItem(BUDGET_KEY, val); else localStorage.removeItem(BUDGET_KEY);
+    render();
+  });
+  fbDb.ref('shoppingItems').on('value', (snap) => {
+    if (fbSuppressNextShopping) { fbSuppressNextShopping = false; return; }
+    const val = snap.val() || {};
+    shoppingItems = Object.values(val);
+    try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingItems)); } catch (e) {}
+    if (shoppingScreen.style.display !== 'none') renderShopping();
+  });
+}
 
 function loadShoppingItems() {
   try {
@@ -1064,6 +1260,12 @@ function loadShoppingItems() {
 function saveShoppingItems() {
   try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingItems)); }
   catch (e) { showToast('Gagal menyimpan checklist'); }
+  if (fbReady) {
+    const obj = {};
+    shoppingItems.forEach(it => { obj[it.id] = it; });
+    fbSuppressNextShopping = true;
+    fbDb.ref('shoppingItems').set(obj).catch(() => { fbSuppressNextShopping = false; showToast('Gagal sync checklist ke cloud'); });
+  }
 }
 
 async function loadTransactions() {
@@ -1073,15 +1275,27 @@ async function loadTransactions() {
   } catch (e) { return []; }
 }
 async function saveTransactions(arr) {
+  transactions = arr;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
   catch (e) { showToast('Gagal menyimpan ke HP, coba lagi'); }
+  if (fbReady) {
+    const obj = {};
+    arr.forEach(t => { obj[t.id] = t; });
+    fbSuppressNextTx = true;
+    try { await fbDb.ref('transactions').set(obj); }
+    catch (e) { fbSuppressNextTx = false; showToast('Gagal sync ke cloud, coba lagi'); }
+  }
 }
 
 function getBalance() {
   const v = localStorage.getItem(BALANCE_KEY);
   return v === null ? null : parseFloat(v);
 }
-function setBalanceRaw(v) { localStorage.setItem(BALANCE_KEY, Math.round(v)); }
+function setBalanceRaw(v) {
+  const rounded = Math.round(v);
+  localStorage.setItem(BALANCE_KEY, rounded);
+  if (fbReady) fbDb.ref('balance').set(rounded).catch(() => showToast('Gagal sync saldo ke cloud'));
+}
 function entryDelta(entry) { return entry.type === 'pemasukan' ? entry.amount : -entry.amount; }
 function adjustBalance(delta) { setBalanceRaw((getBalance() || 0) + delta); }
 
@@ -1090,8 +1304,8 @@ function getBudget() {
   return v ? parseFloat(v) : null;
 }
 function setBudget(v) {
-  if (v && v > 0) localStorage.setItem(BUDGET_KEY, v);
-  else localStorage.removeItem(BUDGET_KEY);
+  if (v && v > 0) { localStorage.setItem(BUDGET_KEY, v); if (fbReady) fbDb.ref('budget').set(v).catch(() => {}); }
+  else { localStorage.removeItem(BUDGET_KEY); if (fbReady) fbDb.ref('budget').remove().catch(() => {}); }
   warned80 = false; warned100 = false;
 }
 
@@ -1206,6 +1420,7 @@ shoppingFinishBtn.onclick = async () => {
     type: 'pengeluaran',
     date: todayStr(),
     time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    owner: getOwnerName(),
     shoppingDetail: checkedItems.map(i => ({ name: i.name, price: i.price }))
   };
   transactions.push(entry);
@@ -1263,6 +1478,62 @@ function showShoppingDetailModal(t) {
   shoppingDetailOverlay.classList.add('show');
 }
 shoppingDetailClose.onclick = () => shoppingDetailOverlay.classList.remove('show');
+
+receiptSettingsBtn.onclick = () => {
+  const cfg = getReceiptConfig();
+  receiptTitleField.value = cfg.title;
+  receiptFooterField.value = cfg.footer;
+  receiptWidthField.value = String(cfg.width);
+  receiptShowOwner.checked = !!cfg.showOwner;
+  receiptShowCategory.checked = !!cfg.showCategory;
+  receiptShowDetail.checked = !!cfg.showDetail;
+  receiptSettingsOverlay.classList.add('show');
+};
+receiptSettingsCancel.onclick = () => receiptSettingsOverlay.classList.remove('show');
+receiptSettingsSave.onclick = () => {
+  setReceiptConfig({
+    title: receiptTitleField.value.trim() || 'LAPORAN BUKU KAS',
+    footer: receiptFooterField.value.trim(),
+    width: parseInt(receiptWidthField.value, 10) || 32,
+    showOwner: receiptShowOwner.checked,
+    showCategory: receiptShowCategory.checked,
+    showDetail: receiptShowDetail.checked
+  });
+  receiptSettingsOverlay.classList.remove('show');
+  showToast('Tampilan struk disimpan');
+};
+
+function parseFirebaseConfigText(raw) {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start === -1 || end === -1 || end < start) return null;
+  const objStr = raw.slice(start, end + 1);
+  try { return new Function('return (' + objStr + ')')(); }
+  catch (e) { return null; }
+}
+
+familySettingsBtn.onclick = () => {
+  ownerNameField.value = getOwnerName();
+  const cfg = getFirebaseConfig();
+  firebaseConfigField.value = cfg ? JSON.stringify(cfg, null, 2) : '';
+  updateSyncStatusText();
+  familySettingsOverlay.classList.add('show');
+};
+familySettingsCancel.onclick = () => familySettingsOverlay.classList.remove('show');
+familySettingsSave.onclick = async () => {
+  setOwnerName(ownerNameField.value);
+  updateAppNameDisplay();
+  const raw = firebaseConfigField.value.trim();
+  if (raw) {
+    const cfg = parseFirebaseConfigText(raw);
+    if (!cfg) { showToast('Format Firebase config tidak valid, cek lagi ya'); return; }
+    if (typeof cfg !== 'object' || !cfg.databaseURL) { showToast('Config kelihatannya belum lengkap (databaseURL wajib ada)'); return; }
+    setFirebaseConfig(cfg);
+    await initFirebaseIfConfigured();
+  }
+  familySettingsOverlay.classList.remove('show');
+  showToast('Pengaturan disimpan');
+};
 
 // ---------- modal input & konfirmasi custom (pengganti prompt/confirm bawaan browser) ----------
 let inputModalCallback = null;
@@ -1354,7 +1625,8 @@ qaTambah.onclick = async () => {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     amount, category: 'Lainnya', description: 'Tambah cash manual',
     type: 'pemasukan', date: todayStr(),
-    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    owner: getOwnerName()
   };
   transactions.push(entry);
   await saveTransactions(transactions);
@@ -1385,10 +1657,9 @@ qaLimit.onclick = async () => {
 };
 
 qaRiwayat.onclick = () => showScreen('history');
-qaBelanja.onclick = () => showScreen('shopping');
 seeAllBtn.onclick = () => showScreen('history');
 navHome.onclick = () => showScreen('today');
-navHistory.onclick = () => showScreen('history');
+navBelanja.onclick = () => showScreen('shopping');
 
 // ---------- render ----------
 let warned80 = false;
@@ -1420,12 +1691,13 @@ function entryRowHtml(t) {
   const color = CATEGORY_COLORS[t.category] || '#9AA3B5';
   const iconName = CATEGORY_ICON_NAMES[t.category] || 'dots';
   const hasDetail = Array.isArray(t.shoppingDetail) && t.shoppingDetail.length > 0;
+  const ownerTag = t.owner && t.owner.trim() ? ` · ${escapeHtml(t.owner.trim())}` : '';
   return `
     <div class="entry${hasDetail ? ' has-detail' : ''}" data-id="${t.id}">
       <div class="icon" style="background:${color}1E; color:${color};">${iconSvg(iconName, 19)}</div>
       <div class="info">
         <div class="desc">${escapeHtml(t.description || t.category)}</div>
-        <div class="cat">${t.category} · ${t.time || ''}${hasDetail ? ` · ${t.shoppingDetail.length} item` : ''}</div>
+        <div class="cat">${t.category} · ${t.time || ''}${ownerTag}${hasDetail ? ` · ${t.shoppingDetail.length} item` : ''}</div>
       </div>
       <div class="amt ${t.type === 'pemasukan' ? 'income' : ''}">${t.type === 'pemasukan' ? '+' : '-'}${fmtRp(t.amount)}</div>
       <div class="actions">
@@ -1533,7 +1805,7 @@ function showScreen(which) {
   reportScreen.style.display = which === 'report' ? '' : 'none';
   shoppingScreen.style.display = which === 'shopping' ? '' : 'none';
   navHome.classList.toggle('active', which === 'today');
-  navHistory.classList.toggle('active', which === 'history');
+  navBelanja.classList.toggle('active', which === 'shopping');
   navReport.classList.toggle('active', which === 'report');
   if (which === 'history') renderHistory();
   if (which === 'report') renderReport();
@@ -1612,6 +1884,38 @@ function renderCategoryReport(periodTx) {
     `;
   }).join('');
 }
+function renderOwnerReport(periodTx) {
+  const byOwner = {};
+  periodTx.filter(t => t.type === 'pengeluaran').forEach(t => {
+    const owner = t.owner && t.owner.trim() ? t.owner.trim() : 'Tanpa nama';
+    if (!byOwner[owner]) byOwner[owner] = { total: 0, count: 0 };
+    byOwner[owner].total += t.amount;
+    byOwner[owner].count += 1;
+  });
+  const rows = Object.entries(byOwner).sort((a, b) => b[1].total - a[1].total);
+  if (rows.length === 0) {
+    reportOwnerList.innerHTML = `<div class="empty"><span class="big">${iconSvg('wallet', 36)}</span>Belum ada data buat periode ini.</div>`;
+    return;
+  }
+  const grandTotal = rows.reduce((s, [, d]) => s + d.total, 0);
+  reportOwnerList.innerHTML = rows.map(([owner, d]) => {
+    const pct = grandTotal > 0 ? Math.round((d.total / grandTotal) * 100) : 0;
+    return `
+      <div class="report-cat-row">
+        <div class="icon" style="background:#6C63FF1E; color:#6C63FF;">${iconSvg('wallet', 18)}</div>
+        <div class="report-cat-info">
+          <div class="report-cat-name">${escapeHtml(owner)}</div>
+          <div class="report-cat-sub">${d.count} transaksi · ${pct}% dari total</div>
+        </div>
+        <div class="report-cat-amt">${fmtRp(d.total)}</div>
+      </div>
+    `;
+  }).join('');
+}
+let lastReportPeriodTx = [];
+let lastReportSubLabel = '';
+let lastReportTotalVal = 0;
+
 function renderReport() {
   let data, periodTx, subLabel;
   if (reportMode === 'monthly') {
@@ -1627,11 +1931,166 @@ function renderReport() {
   document.querySelector('.report-sub').textContent = subLabel;
   const total = periodTx.filter(t => t.type === 'pengeluaran').reduce((s, t) => s + t.amount, 0);
   reportTotal.textContent = fmtRp(total);
+  lastReportPeriodTx = periodTx;
+  lastReportSubLabel = subLabel;
+  lastReportTotalVal = total;
   renderBarChart(data);
+  renderOwnerReport(periodTx);
   renderCategoryReport(periodTx);
 }
 ptMonthly.onclick = () => { reportMode = 'monthly'; ptMonthly.classList.add('active'); ptDaily.classList.remove('active'); renderReport(); };
 ptDaily.onclick = () => { reportMode = 'daily'; ptDaily.classList.add('active'); ptMonthly.classList.remove('active'); renderReport(); };
+
+// ---------- cetak struk via Bluetooth (Web Bluetooth API) ----------
+// Kode Service/Characteristic UUID di bawah ini paling umum dipakai printer thermal
+// 58mm "dual mode" (Android + iOS) berbasis chip ISSC/KT6368A — belum tentu 100% cocok
+// di semua merk, tapi ini yang paling sering ketemu di printer kelas ini.
+const BT_PRINTER_SERVICE_UUID = '49535343-fe7d-4ae5-8fa9-9fafd205e455';
+const BT_PRINTER_WRITE_UUID = '49535343-8841-43f4-a8d4-ecbe34729bb3';
+let btPrinterDevice = null;
+let btPrinterChar = null;
+
+function fmtRpPlain(n) { return Math.round(n).toLocaleString('id-ID'); }
+
+function padLineRp(label, amountText, width = 32) {
+  label = String(label);
+  amountText = String(amountText);
+  let space = width - label.length - amountText.length;
+  if (space < 1) {
+    const maxLabel = Math.max(0, width - amountText.length - 1);
+    label = label.slice(0, maxLabel);
+    space = width - label.length - amountText.length;
+  }
+  return label + ' '.repeat(Math.max(1, space)) + amountText;
+}
+function centerLine(text, width = 32) {
+  text = String(text);
+  if (text.length >= width) return text.slice(0, width);
+  const left = Math.floor((width - text.length) / 2);
+  return ' '.repeat(left) + text;
+}
+
+function buildReceiptBytes(subLabel, periodTx, total) {
+  const cfg = getReceiptConfig();
+  const W = cfg.width || 32;
+  const lines = [];
+  lines.push(centerLine(cfg.title || 'LAPORAN BUKU KAS', W));
+  lines.push('='.repeat(W));
+  lines.push(subLabel);
+  const now = new Date();
+  lines.push('Dicetak: ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+  lines.push('-'.repeat(W));
+
+  if (cfg.showOwner) {
+    const byOwner = {};
+    periodTx.filter(t => t.type === 'pengeluaran').forEach(t => {
+      const owner = t.owner && t.owner.trim() ? t.owner.trim() : 'Tanpa nama';
+      byOwner[owner] = (byOwner[owner] || 0) + t.amount;
+    });
+    const ownerRows = Object.entries(byOwner).sort((a, b) => b[1] - a[1]);
+    if (ownerRows.length) {
+      lines.push('PER ORANG');
+      ownerRows.forEach(([owner, amt]) => lines.push(padLineRp(owner, fmtRpPlain(amt), W)));
+      lines.push('-'.repeat(W));
+    }
+  }
+
+  if (cfg.showCategory) {
+    const byCat = {};
+    periodTx.filter(t => t.type === 'pengeluaran').forEach(t => {
+      byCat[t.category] = (byCat[t.category] || 0) + t.amount;
+    });
+    const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    if (catRows.length) {
+      lines.push('PER KATEGORI');
+      catRows.forEach(([cat, amt]) => lines.push(padLineRp(cat, fmtRpPlain(amt), W)));
+      lines.push('-'.repeat(W));
+    }
+  }
+
+  if (cfg.showDetail) {
+    const detailTx = periodTx.filter(t => t.type === 'pengeluaran').slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    if (detailTx.length) {
+      lines.push('RINCIAN TRANSAKSI');
+      detailTx.forEach(t => {
+        lines.push(padLineRp(t.description || t.category, fmtRpPlain(t.amount), W));
+      });
+      lines.push('-'.repeat(W));
+    }
+  }
+
+  lines.push(padLineRp('TOTAL', fmtRpPlain(total), W));
+  lines.push('='.repeat(W));
+  if (cfg.footer && cfg.footer.trim()) {
+    lines.push(centerLine(cfg.footer.trim(), W));
+  }
+  lines.push('');
+  lines.push('');
+
+  const text = lines.join('\n') + '\n';
+  const body = new TextEncoder().encode(text);
+  const init = new Uint8Array([0x1B, 0x40]); // ESC @ — reset printer
+  const feed = new Uint8Array([0x0A, 0x0A, 0x0A]);
+  const combined = new Uint8Array(init.length + body.length + feed.length);
+  combined.set(init, 0);
+  combined.set(body, init.length);
+  combined.set(feed, init.length + body.length);
+  return combined;
+}
+
+async function connectPrinter() {
+  if (!navigator.bluetooth) {
+    showToast('Browser ini gak support Bluetooth. Pakai Chrome di Android ya.');
+    return null;
+  }
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [BT_PRINTER_SERVICE_UUID]
+    });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(BT_PRINTER_SERVICE_UUID);
+    const characteristic = await service.getCharacteristic(BT_PRINTER_WRITE_UUID);
+    btPrinterDevice = device;
+    btPrinterChar = characteristic;
+    return characteristic;
+  } catch (e) {
+    showToast('Gagal connect ke printer: ' + (e.message || 'coba lagi, pastikan printer nyala'));
+    return null;
+  }
+}
+
+async function sendToPrinter(characteristic, bytes) {
+  const CHUNK = 100;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    const chunk = bytes.slice(i, i + CHUNK);
+    try { await characteristic.writeValueWithoutResponse(chunk); }
+    catch (e) { await characteristic.writeValue(chunk); }
+    await new Promise(r => setTimeout(r, 30));
+  }
+}
+
+printReceiptBtn.onclick = async () => {
+  const originalHtml = printReceiptBtn.innerHTML;
+  printReceiptBtn.disabled = true;
+  try {
+    printReceiptBtn.innerHTML = `<span>${iconSvg('printer', 15)}</span><span>Menghubungkan printer...</span>`;
+    let characteristic = btPrinterChar;
+    if (!characteristic || !btPrinterDevice || !btPrinterDevice.gatt.connected) {
+      characteristic = await connectPrinter();
+    }
+    if (!characteristic) return;
+    printReceiptBtn.innerHTML = `<span>${iconSvg('printer', 15)}</span><span>Mencetak...</span>`;
+    const bytes = buildReceiptBytes(lastReportSubLabel, lastReportPeriodTx, lastReportTotalVal);
+    await sendToPrinter(characteristic, bytes);
+    showToast('Struk terkirim ke printer ✓');
+  } catch (e) {
+    showToast('Gagal mencetak: ' + (e.message || 'coba lagi'));
+  } finally {
+    printReceiptBtn.disabled = false;
+    printReceiptBtn.innerHTML = originalHtml;
+  }
+};
 
 // ---------- Parsing: lokal (default, gratis) vs AI (upgrade nanti) ----------
 const AI_ENABLED = false;
@@ -1887,7 +2346,8 @@ btnSave.onclick = async () => {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     amount, category: fieldCategory.value, description: fieldDesc.value.trim(),
     type: currentType, date: todayStr(),
-    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    owner: getOwnerName()
   };
   transactions.push(entry);
   await saveTransactions(transactions);
@@ -1910,7 +2370,8 @@ async function saveBatch(parsedList) {
       description: (parsed.description || '').trim(),
       type: parsed.type === 'pemasukan' ? 'pemasukan' : 'pengeluaran',
       date: todayStr(),
-      time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      owner: getOwnerName()
     };
     transactions.push(entry);
     adjustBalance(entryDelta(entry));
@@ -2145,6 +2606,8 @@ checkinAdjust.onclick = async () => {
 (async function init() {
   transactions = await loadTransactions();
   shoppingItems = loadShoppingItems();
+  updateAppNameDisplay();
+  await initFirebaseIfConfigured();
   renderBellBadge();
   if (getBalance() === null) {
     render();
